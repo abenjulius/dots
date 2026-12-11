@@ -1,25 +1,15 @@
-#!/bin/bash
+#!/bin/sh
+# Thin launcher kept so `./install.sh` still works.
+# The actual installer is install.py (Python 3, standard library only).
+set -e
 
-# Ensure we are in the dots directory before running stow
-DOTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 
-# Ensure stow is installed
-if ! command -v stow >/dev/null 2>&1; then
-    echo "Error: GNU stow is not installed."
-    echo "Please install it using your package manager (e.g., 'sudo apt install stow' or 'pacman -S stow')."
+if command -v python3 >/dev/null 2>&1; then
+    exec python3 "$DIR/install.py" "$@"
+elif command -v python >/dev/null 2>&1; then
+    exec python "$DIR/install.py" "$@"
+else
+    echo "Python 3 is required to run this installer." >&2
     exit 1
 fi
-
-echo "Installing dotfiles using GNU Stow..."
-
-# Use stow to symlink everything from this directory into the Home directory ($HOME).
-# We ignore files that are specific to the repo and shouldn't be symlinked to ~.
-cd "$DOTS_DIR"
-stow -v --target="$HOME" \
-    --ignore="^\.git$" \
-    --ignore="^install.sh$" \
-    --ignore="^README.md$" \
-    .
-
-echo ""
-echo "Dotfiles successfully mirrored to $HOME!"

@@ -6,40 +6,79 @@ Welcome to my dotfiles repository! This project houses my personal configuration
 
 Included in this repository:
 - **Neovim** (`.config/nvim`): A custom Lua-based Neovim configuration featuring extensive plugins, LSP integrations, and a centralized theme manager.
-- **Kitty Terminal** (`.config/kitty`): A fast, feature-rich, GPU-based terminal emulator configuration with multiple themes.
+- **Kitty Terminal** (`.config/kitty`): A fast, feature-rich, GPU-based terminal emulator configuration. It loads a local theme file (`themes/tokyonight-night.conf`) that mirrors the active Neovim colorscheme.
 - **Starship Prompt** (`.config/starship`): A blazing-fast cross-shell prompt configuration.
+- **Fastfetch** (`.config/fastfetch`): A rich system-information screen with a custom hardware/software/uptime layout.
 - **Zsh** (`.zshrc`): My personal zsh configuration.
 - **Theme Synchronization Mechanism**: A seamless, automated theme synchronization tool tightly coupling Kitty and Neovim.
 
 ### Noteworthy Features
 
 **Neovim & Kitty Theme Synchronization:**
-Changing a colorscheme inside Neovim instantly and persistently propagates the specific theme to your Kitty terminal instance!
-- When you select a new colorscheme via Telescope or standard `::colorscheme <theme>` commands, Neovim automatically saves the state to `~/.config/theme/current_theme`.
+The active theme is stored in `~/.config/theme/current_theme` (currently `tokyonight-night`) and Neovim maps it to the matching colorscheme.
+- When you select a new colorscheme via Telescope or standard `:colorscheme <theme>` commands, Neovim automatically saves the state to `~/.config/theme/current_theme`.
 - It executes real-time terminal escape sequence updates to currently running Kitty windows.
-- It updates `kitty.conf` seamlessly so new windows spawn with the new theme intact.
+- Kitty loads its palette from the local `~/.config/kitty/themes/tokyonight-night.conf`, so new windows spawn with the current theme intact.
 - Upon focus, if the state file changes, Neovim automatically switches to the correct active theme so multiple instances stay perfectly in sync.
 
-## Installation Instructions
+> **Omarchy include is commented out.** `kitty.conf` originally included `~/.local/state/omarchy/current/theme/kitty.conf`, which only exists on systems using [Omarchy](https://omarchy.org). That line is now commented out; Kitty uses the local `themes/tokyonight-night.conf` instead. On an Omarchy system you can re-enable the include (and disable the local one) if you want themes to follow `omarchy theme set`.
 
-We use [GNU Stow](https://www.gnu.org/software/stow/) to securely manage dotfile symlinks directly from this repository into your `$HOME` directory. This means you can freely modify `~/Desktop/dots` files and the changes instantly apply system-wide without manually copying files around.
+## Installation
+
+The installer is written in **Python 3** (standard library only) and is interactive. It detects your Linux distribution, picks the appropriate package manager, checks every dependency and installs whatever is missing one by one.
 
 1. **Prerequisites**
-   Ensure you have GNU stow installed:
-   - On Debian/Ubuntu: `sudo apt install stow`
-   - On Arch Linux: `sudo pacman -S stow`
-   - On macOS: `brew install stow`
+   - Python 3
+   - `git` and `curl`
+   - `sudo` access (needed for system packages)
 
-2. **Clone the repository** (if you haven't already):
+2. **Clone the repository**
    ```bash
-   git clone https://github.com/blade/dots.git ~/Desktop/dots
+   git clone https://github.com/blade/dots.git ~/dots
+   cd ~/dots
    ```
 
-3. **Install the dotfiles**
-   Navigate to the repository and run the quickstart installation script:
+3. **Run the installer**
    ```bash
-   cd ~/Desktop/dots
    ./install.sh
    ```
+   It will:
+   - detect your distro and package manager (`pacman`, `apt`, `dnf`, `zypper`, `apk`, `xbps` or `brew`)
+   - show a status table for every dependency
+   - install missing ones one at a time with a progress indicator
+   - set up Oh My Zsh and the zsh plugins
+   - link (or copy) the dotfiles into `$HOME`
 
-Now, any changes made to `~/.config/nvim` or other stowed applications will identically reflect in this `~/Desktop/dots` folder, giving you full Git-control directly where you need it!
+Existing files are backed up as `<name>.bak.<timestamp>` before being replaced.
+
+### Options
+
+```bash
+./install.sh --check         # only show what is installed/missing
+./install.sh --yes           # non-interactive
+./install.sh --copy          # copy dotfiles instead of symlinking
+./install.sh --config-only   # only apply dotfiles
+./install.sh --only eza,fzf  # restrict to specific dependencies
+./install.sh --skip nerd-font
+./install.sh --dry-run       # print the plan, change nothing
+./install.sh --no-sudo       # never run sudo
+./install.sh --list-deps     # list dependency keys
+```
+
+Dependencies include `zsh`, `git`, `curl`, `neovim`, `kitty`, `starship`, `eza`, `fzf`, `fastfetch`, `ripgrep`, `fd`, `unzip`, Oh My Zsh, `zsh-autosuggestions`, `zsh-syntax-highlighting`, `zsh-completions`, plus optional `make`, Node.js and the JetBrainsMono Nerd Font.
+
+### Themes
+
+- `.config/theme/current_theme` holds the active theme name — currently `tokyonight-night`.
+- The matching Kitty palette lives in `.config/kitty/themes/tokyonight-night.conf` and is included from `kitty.conf`.
+- The Omarchy include (`~/.local/state/omarchy/current/theme/kitty.conf`) is **commented out** because that path only exists on Omarchy systems. The local theme file keeps Kitty themed everywhere else.
+
+### Fastfetch
+
+`fastfetch` runs on interactive shell startup (set `NO_FASTFETCH=1` to skip it) and its config is linked from `.config/fastfetch`.
+
+- The logo uses `"type": "auto"`, so fastfetch picks the logo for the detected OS/distro.
+- Details use cross-platform built-in modules (`os`, `kernel`, `de`, `wm`, `terminal`, `shell`, `packages`, `wmtheme`, `theme`, `terminalfont`, `uptime`).
+- `scripts/os-age.sh` handles GNU (`stat -c`) vs BSD/macOS (`stat -f`) birth time, and `scripts/updates.sh` counts pending updates with whichever package manager is installed (`pacman`, `apt`, `dnf`, `zypper`, `apk`, `xbps` or `brew`).
+
+> GNU Stow is still supported if you prefer it; the installer simply symlinks the same files for you.

@@ -9,6 +9,11 @@
 [[ -r /usr/share/omarchy/default/bash/env-bootstrap ]] && source /usr/share/omarchy/default/bash/env-bootstrap
 
 # ----------------------------------------
+# User-local binaries (install.sh puts Starship here)
+# ----------------------------------------
+[[ ":$PATH:" != *":$HOME/.local/bin:"* ]] && export PATH="$HOME/.local/bin:$PATH"
+
+# ----------------------------------------
 # Starship prompt
 # ----------------------------------------
 export STARSHIP_CONFIG="$HOME/.config/starship.toml"
@@ -21,29 +26,62 @@ export ZSH="$HOME/.oh-my-zsh"
 ZSH_THEME=""  # Starship replaces prompt
 export ZSH_CUSTOM="$HOME/.oh-my-zsh/custom"
 
+# Completion functions from a locally cloned zsh-completions (used on
+# non-Arch systems). On Arch the package installs them into site-functions.
+[[ -d "$ZSH_CUSTOM/plugins/zsh-completions/src" ]] && fpath=("$ZSH_CUSTOM/plugins/zsh-completions/src" $fpath)
+
 # Standard plugins
+# zsh-completions is installed by the system package into
+# /usr/share/zsh/site-functions (already in $fpath), so it does not need
+# to be listed as an Oh My Zsh plugin.
 plugins=(
   git
   zsh-autosuggestions
-  zsh-completions
   zsh-syntax-highlighting
 )
 
 # Inline suggestions: prefer completion candidates (commands, tools, files)
 # over history only.
-ZSH_AUTOSUGGEST_STRATEGY=(completion default)
+ZSH_AUTOSUGGEST_STRATEGY=(completion history)
+# Nord gray, matches the Starship palette below.
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#4C566A'
 
-# Load Oh My Zsh
+# Syntax highlighting styles. These must be set before Oh My Zsh loads
+# zsh-syntax-highlighting (it is the last plugin in the list).
+typeset -gA ZSH_HIGHLIGHT_STYLES
+ZSH_HIGHLIGHT_HIGHLIGHTERS=(main brackets pattern cursor)
+ZSH_HIGHLIGHT_STYLES[default]='fg=#D8DEE9'
+ZSH_HIGHLIGHT_STYLES[command]='fg=#A3BE8C,bold'
+ZSH_HIGHLIGHT_STYLES[builtin]='fg=#88C0D0'
+ZSH_HIGHLIGHT_STYLES[alias]='fg=#88C0D0'
+ZSH_HIGHLIGHT_STYLES[function]='fg=#88C0D0'
+ZSH_HIGHLIGHT_STYLES[reserved-word]='fg=#B48EAD'
+ZSH_HIGHLIGHT_STYLES[path]='fg=#D8DEE9'
+ZSH_HIGHLIGHT_STYLES[globbing]='fg=#EBCB8B'
+ZSH_HIGHLIGHT_STYLES[history-expansion]='fg=#B48EAD'
+ZSH_HIGHLIGHT_STYLES[single-quoted-argument]='fg=#A3BE8C'
+ZSH_HIGHLIGHT_STYLES[double-quoted-argument]='fg=#A3BE8C'
+ZSH_HIGHLIGHT_STYLES[dollar-double-quoted-argument]='fg=#EBCB8B'
+ZSH_HIGHLIGHT_STYLES[back-double-quoted-argument]='fg=#EBCB8B'
+ZSH_HIGHLIGHT_STYLES[comment]='fg=#4C566A,italic'
+ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=#BF616A'
+
+# Load Oh My Zsh (runs compinit and loads the plugins above)
 source $ZSH/oh-my-zsh.sh
 
 # ----------------------------------------
-# Completion system (extra)
+# Completion system
 # ----------------------------------------
-autoload -Uz compinit
-compinit
+# Menu completion: cycle through matches with Tab and the arrow keys.
 zstyle ':completion:*' menu select
+# Case-insensitive matching (e.g. `git co<Tab>` matches `checkout`).
 zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
-zstyle ':completion:*' list-colors ''
+# Use the same colors as `ls`.
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+# Group and label matches.
+zstyle ':completion:*' group-name ''
+zstyle ':completion:*:descriptions' format '%F{yellow}-- %d --%f'
+zstyle ':completion:*:warnings' format '%F{red}-- no matches --%f'
 setopt AUTO_LIST
 setopt AUTO_MENU
 setopt COMPLETE_IN_WORD
@@ -115,9 +153,17 @@ alias grv='git remote -v'
 alias gcl='git clone'
 
 # ----------------------------------------
-# zsh-syntax-highlighting (must be last)
+# zsh-syntax-highlighting is loaded last by Oh My Zsh via the plugins
+# list above, so it must not be sourced a second time here.
 # ----------------------------------------
-source $ZSH_CUSTOM/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+
+# ----------------------------------------
+# Fastfetch system info (interactive shells only)
+# Set NO_FASTFETCH=1 to skip it.
+# ----------------------------------------
+if [[ -o interactive ]] && [[ -z "$NO_FASTFETCH" ]] && command -v fastfetch >/dev/null 2>&1; then
+  fastfetch
+fi
 
 # ----------------------------------------
 # End of configuration
