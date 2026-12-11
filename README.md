@@ -75,7 +75,7 @@ Dependencies include `zsh`, `git`, `curl`, `neovim`, `kitty`, `starship`, `eza`,
 
 ### Fastfetch
 
-`fastfetch` runs on interactive shell startup (set `NO_FASTFETCH=1` to skip it) and its config is linked from `.config/fastfetch`.
+Run `fastfetch` manually when you want it; it no longer launches on shell startup. Its config is linked from `.config/fastfetch`.
 
 - The logo uses `"type": "auto"`, so fastfetch picks the logo for the detected OS/distro.
 - Details use cross-platform built-in modules (`os`, `kernel`, `de`, `wm`, `terminal`, `shell`, `packages`, `wmtheme`, `theme`, `terminalfont`, `uptime`).

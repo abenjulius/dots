@@ -158,14 +158,6 @@ alias gcl='git clone'
 # ----------------------------------------
 
 # ----------------------------------------
-# Fastfetch system info (interactive shells only)
-# Set NO_FASTFETCH=1 to skip it.
-# ----------------------------------------
-if [[ -o interactive ]] && [[ -z "$NO_FASTFETCH" ]] && command -v fastfetch >/dev/null 2>&1; then
-  fastfetch
-fi
-
-# ----------------------------------------
 # End of configuration
 # ----------------------------------------
 
