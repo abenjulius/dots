@@ -70,8 +70,7 @@ def section(title):
     print(f"  {faint('─' * width)}")
 
 
-def banner(title="Blade's Dotfiles · Installer", subtitle="zsh · starship · neovim · kitty · eza · fzf"):
-    width = max(56, min(shutil.get_terminal_size((80, 24)).columns - 4, 72))
+def _box_banner(title, subtitle, width):
     border = "─" * width
     print()
     print(style("╭" + border + "╮", NORD["deep"]))
@@ -90,6 +89,44 @@ def banner(title="Blade's Dotfiles · Installer", subtitle="zsh · starship · n
         + style("│", NORD["deep"])
     )
     print(style("╰" + border + "╯", NORD["deep"]))
+
+
+# BLADE wordmark, rendered with block and box-drawing characters.
+BLADE_ART = [
+    " ██████╗ ██╗      █████╗ ██████╗ ███████╗",
+    " ██╔══██╗██║     ██╔══██╗██╔══██╗██╔════╝",
+    " ██████╔╝██║     ███████║██║  ██║█████╗  ",
+    " ██╔══██╗██║     ██╔══██║██║  ██║██╔══╝  ",
+    " ██████╔╝███████╗██║  ██║██████╔╝███████╗",
+    " ╚═════╝ ╚══════╝╚═╝  ╚═╝╚═════╝ ╚══════╝",
+]
+
+BLADE_COLORS = [
+    (232, 238, 255),
+    (198, 214, 248),
+    NORD["blue"],
+    NORD["blue"],
+    NORD["purple"],
+    (166, 133, 192),
+]
+
+
+def _art_banner(title, subtitle):
+    print()
+    for line, color in zip(BLADE_ART, BLADE_COLORS):
+        print(f"  {style(line, color, bold=True)}")
+
+    print()
+    print(f"  {style(title, NORD['white'], bold=True)}")
+    print(f"  {style(subtitle, NORD['teal'])}")
+
+
+def banner(title="Blade's Dotfiles · Installer", subtitle="zsh · starship · neovim · kitty · eza · fzf"):
+    width = shutil.get_terminal_size((80, 24)).columns
+    if width >= len(BLADE_ART[0]) + 7:
+        _art_banner(title, subtitle)
+    else:
+        _box_banner(title, subtitle, max(40, min(width - 4, 72)))
 
 
 def kv(key, value):
