@@ -25,7 +25,7 @@ The active theme is stored in `~/.config/theme/current_theme` (currently `tokyon
 
 ## Installation
 
-The installer is written in **Python 3** (standard library only) and is interactive. It detects your Linux distribution, picks the appropriate package manager, checks every dependency and installs whatever is missing one by one.
+The installer is written in **Python 3** (standard library only) and is interactive. It detects your Linux distribution, picks the appropriate package manager, checks every dependency and installs whatever is missing one by one. The scripts and their modules live in the `install/` directory.
 
 1. **Prerequisites**
    - Python 3
@@ -40,7 +40,7 @@ The installer is written in **Python 3** (standard library only) and is interact
 
 3. **Run the installer**
    ```bash
-   ./install.sh
+   ./install/install.sh
    ```
    It will:
    - detect your distro and package manager (`pacman`, `apt`, `dnf`, `zypper`, `apk`, `xbps` or `brew`)
@@ -54,18 +54,30 @@ Existing files are backed up as `<name>.bak.<timestamp>` before being replaced.
 ### Options
 
 ```bash
-./install.sh --check         # only show what is installed/missing
-./install.sh --yes           # non-interactive
-./install.sh --copy          # copy dotfiles instead of symlinking
-./install.sh --config-only   # only apply dotfiles
-./install.sh --only eza,fzf  # restrict to specific dependencies
-./install.sh --skip nerd-font
-./install.sh --dry-run       # print the plan, change nothing
-./install.sh --no-sudo       # never run sudo
-./install.sh --list-deps     # list dependency keys
+./install/install.sh --check         # only show what is installed/missing
+./install/install.sh --yes           # non-interactive
+./install/install.sh --copy          # copy dotfiles instead of symlinking
+./install/install.sh --config-only   # only apply dotfiles
+./install/install.sh --only eza,fzf  # restrict to specific dependencies
+./install/install.sh --skip nerd-font
+./install/install.sh --dry-run       # print the plan, change nothing
+./install/install.sh --no-sudo       # never run sudo
+./install/install.sh --list-deps     # list dependency keys
 ```
 
 Dependencies include `zsh`, `git`, `curl`, `neovim`, `kitty`, `starship`, `eza`, `fzf`, `fastfetch`, `ripgrep`, `fd`, `unzip`, Oh My Zsh, `zsh-autosuggestions`, `zsh-syntax-highlighting`, `zsh-completions`, plus optional `make`, Node.js and the JetBrainsMono Nerd Font.
+
+### Uninstall
+
+```bash
+./install/uninstall.sh --check      # show what would be removed
+./install/uninstall.sh              # interactive
+./install/uninstall.sh --yes        # non-interactive
+./install/uninstall.sh --force      # also remove copied files/directories
+./install/uninstall.sh --keep-backups  # leave .bak files in place
+```
+
+The uninstaller removes only symlinks that point into this repository (or copies, with `--force`) and restores the newest `<name>.bak.<timestamp>` backup when one exists. Packages, Oh My Zsh and fonts installed by the installer are left untouched.
 
 ### Themes
 
