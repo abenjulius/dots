@@ -1,6 +1,5 @@
 #!/bin/sh
-# Thin launcher kept so `./install.sh` still works.
-# The actual installer is install.py (Python 3, standard library only).
+# Thin launcher: the actual installer is install.py (Python 3, standard library only).
 set -e
 
 DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)

@@ -9,7 +9,7 @@
 [[ -r /usr/share/omarchy/default/bash/env-bootstrap ]] && source /usr/share/omarchy/default/bash/env-bootstrap
 
 # ----------------------------------------
-# User-local binaries (install.sh puts Starship here)
+# User-local binaries (install/install.sh puts Starship here)
 # ----------------------------------------
 [[ ":$PATH:" != *":$HOME/.local/bin:"* ]] && export PATH="$HOME/.local/bin:$PATH"
 
