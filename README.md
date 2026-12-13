@@ -1,5 +1,9 @@
 # Blade's Dotfiles
 
+<p align="center">
+  <img src="assets/badge.svg" alt="Blade's Dotfiles — zsh, Neovim, Kitty, Starship, Fastfetch" width="500">
+</p>
+
 Welcome to my dotfiles repository! This project houses my personal configuration files for various tools and applications I use on a daily basis.
 
 ## Overview
